@@ -1,36 +1,32 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
-
-const $=id=>document.getElementById(id);
-const host=$('rigCanvas');
+import {BLOXD_ASSETS} from './bloxd-player-assets.js';
+const $=id=>document.getElementById(id),host=$('rigCanvas');
 if(host){
- const scene=new THREE.Scene();scene.background=new THREE.Color(0x171a1e);
- const camera=new THREE.PerspectiveCamera(40,1,.1,100);camera.position.set(3,2.2,4);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x202124);
+ const camera=new THREE.PerspectiveCamera(40,1,.1,5000);camera.position.set(3,2.2,4);
  const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,1,0);
  scene.add(new THREE.HemisphereLight(0xffffff,0x59616a,2));const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(4,7,5);scene.add(key);scene.add(new THREE.GridHelper(8,16,0x555d66,0x30363d));
- const rig=new THREE.Group();rig.name='Bloxd Player Rig';scene.add(rig);
- const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});
- const skin=mat('#d8a27b'),shirt=mat('#4779a8'),pants=mat('#343d4b'),shoe=mat('#24282e'),hair=mat('#493329'),armor=mat('#9ba6b2'),accent=mat('#d7b45c');
- const box=(name,w,h,d,m,x,y,z,parent=rig)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.name=name;o.position.set(x,y,z);parent.add(o);return o};
- const joint=(name,x,y,z)=>{const g=new THREE.Group();g.name=name;g.position.set(x,y,z);rig.add(g);return g};
- const torso=joint('Torso',0,1.45,0);box('Body',.62,.72,.32,shirt,0,0,0,torso);box('Neck',.2,.16,.2,skin,0,.43,0,torso);
- const head=joint('Head',0,1.98,0);box('Head mesh',.48,.48,.48,skin,0,0,0,head);box('Hair',.5,.13,.5,hair,0,.25,0,head);box('Left eye',.045,.045,.015,shoe,-.105,.03,-.245,head);box('Right eye',.045,.045,.015,shoe,.105,.03,-.245,head);
- const arms=[],legs=[];
- for(const side of [-1,1]){const s=side<0?'Left':'Right';const a=joint(s+' Arm',side*.39,1.72,0);box(s+' upper arm',.22,.43,.23,shirt,0,-.2,0,a);box(s+' hand',.2,.18,.22,skin,0,-.49,0,a);arms.push(a);
- const l=joint(s+' Leg',side*.17,1.05,0);box(s+' leg',.25,.62,.27,pants,0,-.27,0,l);box(s+' boot',.27,.18,.38,shoe,0,-.63,-.045,l);legs.push(l)}
- const cape=box('Cape',.48,.75,.055,accent,0,1.35,.21);cape.visible=false;
- const chest=box('Chest armour',.67,.74,.37,armor,0,1.45,-.015);chest.visible=false;
- const helmet=box('Helmet',.55,.22,.55,armor,0,2.25,0);helmet.visible=false;
- const scene2={rig,head,torso,arms,legs,skin,shirt,pants,hair,armor,accent,cape,chest,helmet};
+ const loader=new GLTFLoader();let rig=null,clips=[],atlas=null,nodes={},armour=[];
+ const status=s=>{if($('rigStatus'))$('rigStatus').textContent=s};
  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(w&&h){camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}};new ResizeObserver(resize).observe(host);resize();
- renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
- const color=(id,m)=>$(id).addEventListener('input',e=>m.color.set(e.target.value));
- color('rigSkin',skin);color('rigShirt',shirt);color('rigPants',pants);color('rigHair',hair);
- ['rigCape','rigChest','rigHelmet'].forEach((id,i)=>$(id).onchange=e=>[cape,chest,helmet][i].visible=e.target.checked);
- $('rigPose').onchange=e=>{const p=e.target.value;arms[0].rotation.z=0;arms[1].rotation.z=0;legs[0].rotation.x=0;legs[1].rotation.x=0;head.rotation.set(0,0,0);if(p==='wave')arms[1].rotation.z=-2.35;if(p==='run'){arms[0].rotation.x=-.8;arms[1].rotation.x=.8;legs[0].rotation.x=.65;legs[1].rotation.x=-.65}if(p==='look')head.rotation.y=.55};
- $('rigReset').onclick=()=>{$('rigPose').value='idle';$('rigPose').dispatchEvent(new Event('change'));controls.reset()};
- $('rigTexture').onchange=async e=>{const f=e.target.files[0];if(!f)return;const tex=await new THREE.TextureLoader().loadAsync(URL.createObjectURL(f));tex.colorSpace=THREE.SRGBColorSpace;tex.magFilter=THREE.NearestFilter;skin.map=tex;skin.color.set('#ffffff');skin.needsUpdate=true};
- $('rigExport').onclick=()=>new GLTFExporter().parse(rig,data=>{const blob=new Blob([data],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bloxd-player-rig.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},err=>alert(err.message),{binary:true});
+ let previous=0;renderer.setAnimationLoop(now=>{const dt=previous?Math.min((now-previous)/1000,.05):0;previous=now;controls.update();renderer.render(scene,camera)});
+ function frame(){if(!rig)return;const box=new THREE.Box3().setFromObject(rig),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,1);controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(span*1.6,span*1.1,span*2));camera.near=span/1000;camera.far=span*100;camera.updateProjectionMatrix()}
+ function indexNodes(){nodes={};armour=[];rig.traverse(o=>{nodes[o.name]=o;if(o.name.includes('|Armour'))armour.push(o)})}
+ function setArmour(patterns,visible){for(const m of armour)if(patterns.some(p=>p.test(m.name)))m.visible=visible}
+ async function loadVariant(variant){const asset=variant==='reconstructed'?BLOXD_ASSETS.reconstructed:BLOXD_ASSETS.player;status('Loading original Bloxd player model…');if(rig){scene.remove(rig);rig.traverse(o=>{o.geometry?.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())})}try{const gltf=await new Promise((resolve,reject)=>loader.load(asset.url,resolve,undefined,reject));rig=gltf.scene;rig.name=asset.name;scene.add(rig);clips=gltf.animations||[];indexNodes();if(atlas)rig.traverse(o=>{if(o.isMesh){o.material=(Array.isArray(o.material)?o.material:[o.material]).map(m=>{const c=m.clone();c.map=atlas;c.needsUpdate=true;return c});if(o.material.length===1)o.material=o.material[0]}});setArmour([/.*/],false);frame();$('rigModelName').textContent=asset.name;$('rigStats').textContent=Object.keys(nodes).length+' nodes · '+armour.length+' integrated armour meshes · '+clips.length+' clips';status('Original model loaded from Bloxd static media.');window.dispatchEvent(new CustomEvent('bloxd-studio:model-loaded',{detail:{root:rig}}))}catch(e){status('Bloxd model could not load. Check network/CORS access: '+e.message);$('rigModelName').textContent='Model unavailable'}}
+ new THREE.TextureLoader().load(BLOXD_ASSETS.player.atlas,t=>{atlas=t;t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;if(rig)loadVariant($('rigVariant').value)},undefined,()=>status('Player atlas could not be loaded.'));
+ $('rigVariant').onchange=e=>loadVariant(e.target.value);
+ for(const id of ['rigSkin','rigShirt','rigPants','rigHair'])$(id).oninput=e=>{if(!rig)return;const value=e.target.value;rig.traverse(o=>{if(!o.isMesh)return;const n=o.name.toLowerCase();if((id==='rigSkin'&&/head|arm|hand|skin/i.test(n))||(id==='rigShirt'&&/body|torso/i.test(n))||(id==='rigPants'&&/leg|boot/i.test(n))||(id==='rigHair'&&/hair/i.test(n)))(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.color.set(value))})};
+ $('rigChest').onchange=e=>setArmour([/Body|Torso|Chest|LowerBody|Gauntlet|Shoulder/i],e.target.checked);
+ $('rigHelmet').onchange=e=>setArmour([/Head|Helmet/i],e.target.checked);
+ $('rigCape').onchange=e=>setArmour([/Cape|Back/i],e.target.checked);
+ $('rigPose').onchange=e=>{if(!rig)return;const p=e.target.value;for(const [n,o] of Object.entries(nodes)){if(!o.isObject3D)continue;if(/ArmLeftMesh|LeftArm/i.test(n))o.rotation.z=p==='wave'?.9:p==='run'?.4:0;if(/ArmRightMesh|RightArm/i.test(n))o.rotation.z=p==='run'?-.4:0;if(/LegLeftMesh|LeftLeg/i.test(n))o.rotation.x=p==='run'?.6:0;if(/LegRightMesh|RightLeg/i.test(n))o.rotation.x=p==='run'?-.6:0;if(/HeadMesh|^Head$/i.test(n))o.rotation.y=p==='look'?.45:0}};
+ $('rigReset').onclick=()=>{$('rigPose').value='idle';$('rigPose').dispatchEvent(new Event('change'));rig?.rotation.set(0,0,0);controls.reset();frame()};
+ $('rigTexture').onchange=async e=>{const f=e.target.files[0];if(!f||!rig)return;const tex=await new THREE.TextureLoader().loadAsync(URL.createObjectURL(f));tex.colorSpace=THREE.SRGBColorSpace;tex.magFilter=THREE.NearestFilter;rig.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.map=tex;m.needsUpdate=true})});status('Applied custom atlas to the original rig')};
+ $('rigExport').onclick=()=>{if(!rig)return status('Load the original Bloxd rig first');new GLTFExporter().parse(rig,data=>{const blob=new Blob([data],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bloxd-player-rig.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},e=>status(e.message),{binary:true,animations:clips})};
+ $('rigFrame').onclick=frame;loadVariant('player');
 }

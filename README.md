@@ -16,11 +16,11 @@ Deploy the repository root to Vercel, GitHub Pages, or Cloudflare Pages. Three.j
 - Browser-session asset list and project manifest export/import.
 - JSON replay inspection and ZIP replay JSON extraction.
 - Bloxd schematic header and chunk metadata inspection (not full block decoding).
-- Generated humanoid rig with named joints and editable joint rotations.
+- Actual Bloxd player model and reconstructed player variant loaded from the exact hashed static-media paths listed in the supplied archive's asset map.
 - Armour fitting workspace: attach helmet, chestplate, shoulder guard, greaves, boots and shields to named rig anchors; adjust offsets, rotation, scale and material; export the equipped GLB.
 - Expression-driven animation workspace: safe math-expression parser for time-based joint channels, live preview, configurable duration/sample rate and baked animated GLB export.
 - Replay scene builder for JSON replay exports: reconstructs player actors, interpolated movement trails, block placement/removal markers, timeline playback and GLB scene export.
-- Basic skin/clothing colors and simple held-item attachment presets.
+- Built-in Asset Browser prepopulated with the original player models, player atlas, and mob model/atlas pairs from the supplied asset map.
 - Keyframe capture, timeline scrubbing, playback, and animated GLB export for the generated rig.
 - Voxel terrain brush with place/erase, block types, and GLB export.
 - World background, fog, sun intensity/elevation, and viewport PNG export.
@@ -28,9 +28,9 @@ Deploy the repository root to Vercel, GitHub Pages, or Cloudflare Pages. Three.j
 
 ## Important limits
 
-This is not yet full parity with every Blender operator in the source archive. The humanoid is a generated starter rig, not the original full player-family rig. Remaining limitations: this is not a full Blender replacement. Armour fitting currently creates editable primitive armour meshes rather than reproducing every original Blender garment or skin-weight transfer operation. Expression animation supports the documented math functions and the seven named starter-rig joints; imported rigs need matching bone names to receive channels. Replay reconstruction currently accepts JSON replay exports and heuristically recognizes common player-position and block-event structures; native binary replay decoding and every Bloxd event subtype are not yet covered. Complete schematic RLE/block decoding and editing, terrain lighting/chunk meshing, and Bloxd shader-node equivalents also remain incomplete.
+This is not yet full parity with every Blender operator in the source archive. The Player Rig workspace loads the original Bloxd player model hierarchy rather than generating a cube character. Remaining limitations: this is not a full Blender replacement. The supplied model includes named pivot/mesh nodes and integrated armour meshes, but it does not expose glTF skin-weight painting data; a full cosmetic attachment editor and garment skin-weight transfer are not yet implemented. Expression animation supports the documented math functions and the seven named starter-rig joints; imported rigs need matching bone names to receive channels. Replay reconstruction currently accepts JSON replay exports and heuristically recognizes common player-position and block-event structures; native binary replay decoding and every Bloxd event subtype are not yet covered. Complete schematic RLE/block decoding and editing, terrain lighting/chunk meshing, and Bloxd shader-node equivalents also remain incomplete.
 
-The app must not label a feature complete until its browser implementation has been tested against source fixtures. See [SOURCE-FEATURE-AUDIT.md](SOURCE-FEATURE-AUDIT.md) for the inspected asset and source inventory, feature candidates, and archive limitations.
+The model and atlas are fetched from Bloxd's hashed static-media URLs recorded in the supplied archive, so access depends on Bloxd's CDN and browser cross-origin policy. Test against those source fixtures before treating asset loading as fully verified. See [SOURCE-FEATURE-AUDIT.md](SOURCE-FEATURE-AUDIT.md) for the inspected asset and source inventory, feature candidates, and archive limitations.
 
 ## Source archive
 

@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bloxd Studio mark">
-  <path d="M32 3 59 17.8v28.4L32 61 5 46.2V17.8Z" fill="#1d2024" stroke="#a4a8ab" stroke-width="2"/>
-  <path d="M32 3 59 17.8 32 33 5 17.8Z" fill="#e78a35"/>
-  <path d="M5 17.8 32 33v28L5 46.2Z" fill="#b85e25"/>
-  <path d="M59 17.8 32 33v28l27-14.8Z" fill="#777d82"/>
-  <path d="M24 17h11.5c7.2 0 11.5 3.1 11.5 8.6 0 3.2-1.8 5.5-4.7 6.7 4.1 1 6.4 3.7 6.4 7.6 0 6-4.7 9.8-12.6 9.8H24Zm8.1 6.5v6.6h3.2c2.3 0 3.5-1.1 3.5-3.3s-1.2-3.3-3.5-3.3Zm0 12.5v7.1h4.1c2.6 0 4-1.2 4-3.5 0-2.4-1.4-3.6-4-3.6Z" fill="#202328"/>
-  <path d="M10 19.8 28 30v21.2l-18-9.9Z" fill="#f2a04d" opacity=".3"/>
-  <path d="M36 34.8 54 24.7v16.6L36 51.2Z" fill="#fff" opacity=".12"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="9" fill="#292b2e" stroke="#aeb4bb" stroke-width="2"/><path d="M17 13h17c13 0 21 7 21 19S47 51 34 51H17V13zm14 29c8 0 12-3 12-10s-4-10-12-10h-4v20h4z" fill="#edf0f2"/></svg>
