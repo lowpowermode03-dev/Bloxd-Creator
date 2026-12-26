@@ -20,3 +20,4 @@ jobs:
           node --check --input-type=module < rig-lab.js
           node --check --input-type=module < rig.js
           node --check --input-type=module < advanced-workbench.js
+          node --check --input-type=module < texture-library.js
