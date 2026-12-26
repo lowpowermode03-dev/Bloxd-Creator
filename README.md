@@ -12,6 +12,7 @@ Deploy the repository root to Vercel, GitHub Pages, or Cloudflare Pages. Three.j
 - GLB/GLTF import and GLB export.
 - Mesh hierarchy, mesh/material/animation counts, embedded animation playback.
 - Position, rotation, scale, texture, and material color controls.
+- Searchable texture library indexed from the public Bloxdy texture-pack repository: 5,527 images across nine pack collections, including block textures and skybox faces. Images are lazy-loaded from the upstream repository; they are not copied into this repository.
 - Browser-session asset list and project manifest export/import.
 - JSON replay inspection and ZIP replay JSON extraction.
 - Bloxd schematic header and chunk metadata inspection (not full block decoding).
@@ -29,8 +30,8 @@ Deploy the repository root to Vercel, GitHub Pages, or Cloudflare Pages. Three.j
 
 This is not yet full parity with every Blender operator in the source archive. The humanoid is a generated starter rig, not the original full player-family rig. Remaining limitations: this is not a full Blender replacement. Armour fitting currently creates editable primitive armour meshes rather than reproducing every original Blender garment or skin-weight transfer operation. Expression animation supports the documented math functions and the seven named starter-rig joints; imported rigs need matching bone names to receive channels. Replay reconstruction currently accepts JSON replay exports and heuristically recognizes common player-position and block-event structures; native binary replay decoding and every Bloxd event subtype are not yet covered. Complete schematic RLE/block decoding and editing, terrain lighting/chunk meshing, and Bloxd shader-node equivalents also remain incomplete.
 
-The app must not label a feature complete until its browser implementation has been tested against source fixtures.
+The app must not label a feature complete until its browser implementation has been tested against source fixtures. See [SOURCE-FEATURE-AUDIT.md](SOURCE-FEATURE-AUDIT.md) for the inspected asset and source inventory, feature candidates, and archive limitations.
 
 ## Source archive
 
-The original upload is Bloxd To Blender.zip (48,500,545 bytes). The requested repository destination is inspiration/Bloxd To Blender.zip; see inspiration/README.md. The archive itself has not yet been transferred into GitHub because the connected GitHub file operations accept UTF-8 text files, not direct local binary file paths.
+The original upload is Bloxd To Blender.zip (48,500,545 bytes). The two required split parts are not currently present in the repository or the available Library files, so the full original Blender add-on source has not been restored. See inspiration/README.md and SOURCE-FEATURE-AUDIT.md. The available web-port archive contains selected parsers, asset catalogs, images, models and sounds, but it is not the full original add-on.
