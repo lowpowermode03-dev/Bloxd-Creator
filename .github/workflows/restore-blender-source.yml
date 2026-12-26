@@ -1,0 +1,110 @@
+name: Restore Blender source archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_tests:
+        description: Run archive integrity and source inventory checks
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: restore-blender-source
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Require both split parts
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s inspiration/Bloxd-To-Blender.zip.part1
+          test -s inspiration/Bloxd-To-Blender.zip.part2
+          echo "Both archive parts are present."
+
+      - name: Reassemble original ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat inspiration/Bloxd-To-Blender.zip.part1 inspiration/Bloxd-To-Blender.zip.part2 > /tmp/Bloxd-To-Blender.zip
+          python - <<'PY'
+          import hashlib, pathlib, zipfile
+          p = pathlib.Path("/tmp/Bloxd-To-Blender.zip")
+          with zipfile.ZipFile(p) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP CRC failure: {bad}")
+              print(f"ZIP valid: {len(z.infolist())} entries, {p.stat().st_size} bytes")
+          print("SHA256:", hashlib.sha256(p.read_bytes()).hexdigest())
+          PY
+
+      - name: Extract source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p source/blender-addon
+          python - <<'PY'
+          import pathlib, zipfile
+          archive = pathlib.Path("/tmp/Bloxd-To-Blender.zip")
+          destination = pathlib.Path("source/blender-addon").resolve()
+          with zipfile.ZipFile(archive) as z:
+              for item in z.infolist():
+                  name = item.filename.replace("\\", "/")
+                  target = (destination / name).resolve()
+                  if target != destination and destination not in target.parents:
+                      raise SystemExit(f"Unsafe archive path: {item.filename}")
+                  if "__MACOSX/" in name or name.endswith(".DS_Store"):
+                      continue
+                  z.extract(item, destination)
+          files = [p for p in destination.rglob("*") if p.is_file()]
+          print(f"Extracted {len(files)} files into {destination}")
+          if not files:
+              raise SystemExit("Archive extracted no files")
+          PY
+
+      - name: Write source inventory
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          root = Path("source/blender-addon")
+          files = sorted(p for p in root.rglob("*") if p.is_file())
+          out = Path("source/BLENDER-ADDON-INVENTORY.txt")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          out.write_text("\n".join(f"{p.relative_to(root)}\t{p.stat().st_size}" for p in files) + "\n")
+          print(f"Indexed {len(files)} files")
+          PY
+
+      - name: Commit restored source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source
+          if git diff --cached --quiet; then
+            echo "No extracted-source changes to commit."
+          else
+            git commit -m "Restore original Blender add-on source"
+            git push
+          fi
+
+      - name: Upload reconstructed archive for safekeeping
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloxd-to-blender-original
+          path: /tmp/Bloxd-To-Blender.zip
+          if-no-files-found: error
+          retention-days: 30
