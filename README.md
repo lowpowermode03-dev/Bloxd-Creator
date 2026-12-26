@@ -16,6 +16,9 @@ Deploy the repository root to Vercel, GitHub Pages, or Cloudflare Pages. Three.j
 - JSON replay inspection and ZIP replay JSON extraction.
 - Bloxd schematic header and chunk metadata inspection (not full block decoding).
 - Generated humanoid rig with named joints and editable joint rotations.
+- Armour fitting workspace: attach helmet, chestplate, shoulder guard, greaves, boots and shields to named rig anchors; adjust offsets, rotation, scale and material; export the equipped GLB.
+- Expression-driven animation workspace: safe math-expression parser for time-based joint channels, live preview, configurable duration/sample rate and baked animated GLB export.
+- Replay scene builder for JSON replay exports: reconstructs player actors, interpolated movement trails, block placement/removal markers, timeline playback and GLB scene export.
 - Basic skin/clothing colors and simple held-item attachment presets.
 - Keyframe capture, timeline scrubbing, playback, and animated GLB export for the generated rig.
 - Voxel terrain brush with place/erase, block types, and GLB export.
@@ -24,7 +27,7 @@ Deploy the repository root to Vercel, GitHub Pages, or Cloudflare Pages. Three.j
 
 ## Important limits
 
-This is not yet full parity with every Blender operator in the source archive. The humanoid is a generated starter rig, not the original full player-family rig. Cosmetics, atlas-based skin composition, armour sets, legacy rigs, NPC outfit catalogs, grip/aim/look-at editing, mob animation expression sampling, nametags, complete replay scene reconstruction, complete schematic RLE/block decoding and editing, terrain lighting/chunk meshing, and Bloxd shader-node equivalents remain incomplete. The replay page currently inspects decoded data; it does not yet reconstruct every recording as an animated 3D scene.
+This is not yet full parity with every Blender operator in the source archive. The humanoid is a generated starter rig, not the original full player-family rig. Remaining limitations: this is not a full Blender replacement. Armour fitting currently creates editable primitive armour meshes rather than reproducing every original Blender garment or skin-weight transfer operation. Expression animation supports the documented math functions and the seven named starter-rig joints; imported rigs need matching bone names to receive channels. Replay reconstruction currently accepts JSON replay exports and heuristically recognizes common player-position and block-event structures; native binary replay decoding and every Bloxd event subtype are not yet covered. Complete schematic RLE/block decoding and editing, terrain lighting/chunk meshing, and Bloxd shader-node equivalents also remain incomplete.
 
 The app must not label a feature complete until its browser implementation has been tested against source fixtures.
 
