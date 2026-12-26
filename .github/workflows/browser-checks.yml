@@ -18,3 +18,5 @@ jobs:
         run: |
           node --check --input-type=module < app.js
           node --check --input-type=module < rig-lab.js
+          node --check --input-type=module < rig.js
+          node --check --input-type=module < advanced-workbench.js
