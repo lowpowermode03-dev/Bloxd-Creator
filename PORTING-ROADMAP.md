@@ -49,6 +49,13 @@ This checklist is derived from the modules and operators in the uploaded Bloxd T
 - [ ] Import, paste, clear, edit, and export real Bloxd schematics.
 - [ ] Add block search, hotbar, inventory, and procedural terrain tools.
 
+## Texture asset library
+- [x] Index every image in the public Bloxdy texture-packs repository (5,527 images across nine collections).
+- [x] Add pack/type/search filters, lazy preview, original-image links, and model texture application.
+- [ ] Bundle a versioned local mirror after asset license/provenance review.
+- [ ] Import original player/mob/cosmetic atlas images and connect catalog slots to the character compositor.
+- [ ] Map all 1,034 official shader-doc block texture identifiers to their actual image files and face variants.
+
 ## Shaders, lighting, and rendering
 - [x] Add browser controls for scene background, fog, sun intensity/elevation, and PNG capture.
 - [ ] Port world tint, object fog, underwater detection, and underwater fog.
@@ -63,4 +70,4 @@ This checklist is derived from the modules and operators in the uploaded Bloxd T
 - [ ] Avoid Blender/Python runtime dependencies in production.
 
 ## Current status
-The GitHub app now includes the existing 3D model workspace plus a basic browser-native rig/pose timeline, voxel terrain brush, and world controls. This is meaningful partial parity, not a completed replacement for the Blender add-on. The original binary ZIP is still not in the repository; see inspiration/README.md.
+The GitHub app now includes the existing 3D model workspace plus a searchable upstream texture library, browser-native rig/pose timeline, voxel terrain brush, and world controls. This is meaningful partial parity, not a completed replacement for the Blender add-on. The original binary ZIP is still not in the repository; see inspiration/README.md.
