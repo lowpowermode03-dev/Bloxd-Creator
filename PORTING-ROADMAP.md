@@ -11,7 +11,9 @@ This checklist is derived from the modules and operators in the uploaded Bloxd T
 - [ ] Support legacy player rigs and legacy held-item workflows.
 - [x] Generate a basic editable humanoid starter rig with named joints.
 - [x] Apply simple skin/clothing material colors.
-- [ ] Port original player rig geometry, bone hierarchy, families, and source catalogs.
+- [x] Port original player rig geometry, 11-bone hierarchy, binary decoder, skin atlas and source catalog.
+- [x] Bundle original cosmetic attachment textures and source armour geometry/material atlas.
+- [ ] Finish all NPC player families and complete the cosmetic UI for every catalog slot.
 
 ## Parts, held items, and nametags
 - [ ] Browse/search held items, block models, sprites, and model variations.
@@ -27,6 +29,7 @@ This checklist is derived from the modules and operators in the uploaded Bloxd T
 - [x] Play interpolated keyframes and export the generated clip in GLB.
 - [ ] Support interpolation modes, mirror pose, loop generation, and fit timeline.
 - [ ] Convert game-space transforms to rig-local transforms.
+- [x] Convert the 21 source player animation clips into browser animation tracks.
 - [ ] Sample mob animation channels and reproduce easing/expressions.
 - [ ] Validate exported clips against source animation fixtures.
 
@@ -71,3 +74,11 @@ This checklist is derived from the modules and operators in the uploaded Bloxd T
 
 ## Current status
 The GitHub app now includes the existing 3D model workspace plus a searchable upstream texture library, browser-native rig/pose timeline, voxel terrain brush, and world controls. This is meaningful partial parity, not a completed replacement for the Blender add-on. The original binary ZIP is still not in the repository; see inspiration/README.md.
+
+
+## Browser engine and Blender parity
+
+- [x] Replace the generated placeholder character with the original Bloxd binary player rig.
+- [ ] Complete Blender-style workspace parity (Outliner, Properties, transform tools, timeline, asset browser, edit/pose modes).
+- [ ] Integrate a browser-compatible Blender WebAssembly runtime as a separate engine/workspace after validating its desktop and mobile support, payload size, licensing, and build reproducibility.
+- [ ] Do not describe the focused Three.js editor as a complete Blender port until the real Blender application and its deferred subsystems are integrated and tested.

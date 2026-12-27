@@ -16,11 +16,13 @@ Deploy the repository root to Vercel, GitHub Pages, or Cloudflare Pages. Three.j
 - Browser-session asset list and project manifest export/import.
 - JSON replay inspection and ZIP replay JSON extraction.
 - Bloxd schematic header and chunk metadata inspection (not full block decoding).
-- Actual Bloxd player model and reconstructed player variant loaded from the exact hashed static-media paths listed in the supplied archive's asset map.
+- Original Bloxd player rig decoded from the source `rig.bin`: the real 11-bone hierarchy, skinned body geometry, local 2048×2048 player atlas, original cosmetic catalog, five named starter presets, source armour meshes, and bundled attachment textures.
+- Original source character animation clips loaded from the Bloxd Studio animation catalog, including walk, run, crouch, attack, and emote clips.
 - Armour fitting workspace: attach helmet, chestplate, shoulder guard, greaves, boots and shields to named rig anchors; adjust offsets, rotation, scale and material; export the equipped GLB.
 - Expression-driven animation workspace: safe math-expression parser for time-based joint channels, live preview, configurable duration/sample rate and baked animated GLB export.
 - Replay scene builder for JSON replay exports: reconstructs player actors, interpolated movement trails, block placement/removal markers, timeline playback and GLB scene export.
 - Built-in Asset Browser prepopulated with the original player models, player atlas, and mob model/atlas pairs from the supplied asset map.
+- Original Bloxd character editor uses the binary rig and skin-weight channels rather than a generated primitive character; cosmetic attachments are skinned against the same skeleton.
 - Keyframe capture, timeline scrubbing, playback, and animated GLB export for the generated rig.
 - Voxel terrain brush with place/erase, block types, and GLB export.
 - World background, fog, sun intensity/elevation, and viewport PNG export.
@@ -28,9 +30,9 @@ Deploy the repository root to Vercel, GitHub Pages, or Cloudflare Pages. Three.j
 
 ## Important limits
 
-This is not yet full parity with every Blender operator in the source archive. The Player Rig workspace loads the original Bloxd player model hierarchy rather than generating a cube character. Remaining limitations: this is not a full Blender replacement. The supplied model includes named pivot/mesh nodes and integrated armour meshes, but it does not expose glTF skin-weight painting data; a full cosmetic attachment editor and garment skin-weight transfer are not yet implemented. Expression animation supports the documented math functions and the seven named starter-rig joints; imported rigs need matching bone names to receive channels. Replay reconstruction currently accepts JSON replay exports and heuristically recognizes common player-position and block-event structures; native binary replay decoding and every Bloxd event subtype are not yet covered. Complete schematic RLE/block decoding and editing, terrain lighting/chunk meshing, and Bloxd shader-node equivalents also remain incomplete.
+This is not yet full parity with every Blender operator in the source archive. The Player Rig workspace decodes the original Bloxd `rig.bin` into a real `SkinnedMesh` and 11-bone hierarchy; the binary source currently assigns one primary bone per vertex, so interactive multi-influence weight painting is not exposed. The player atlas and source catalog are local. The browser-native editor is still not a complete Blender port: Blender's full native UI, Python add-on ecosystem, EEVEE, Cycles GPU, physics, IK, fluids, video/audio and other desktop systems are not all available here. The project continues to implement a focused web-native authoring workflow rather than claiming full Blender parity. Expression animation supports the documented math functions and the seven named starter-rig joints; imported rigs need matching bone names to receive channels. Replay reconstruction currently accepts JSON replay exports and heuristically recognizes common player-position and block-event structures; native binary replay decoding and every Bloxd event subtype are not yet covered. Complete schematic RLE/block decoding and editing, terrain lighting/chunk meshing, and Bloxd shader-node equivalents also remain incomplete.
 
-The model and atlas are fetched from Bloxd's hashed static-media URLs recorded in the supplied archive, so access depends on Bloxd's CDN and browser cross-origin policy. Test against those source fixtures before treating asset loading as fully verified. See [SOURCE-FEATURE-AUDIT.md](SOURCE-FEATURE-AUDIT.md) for the inspected asset and source inventory, feature candidates, and archive limitations.
+The main player rig, atlas, armour atlas, catalog and cosmetic attachment images are bundled under `assets/bloxd/`, so the default character editor does not depend on Bloxd CDN access. Test against those source fixtures before treating asset loading as fully verified. The binary rig decoder and catalog format were independently implemented from the public [RolyPolyLabs/bloxd-studio](https://github.com/RolyPolyLabs/bloxd-studio) browser studio and its published Bloxd assets. See [SOURCE-FEATURE-AUDIT.md](SOURCE-FEATURE-AUDIT.md) for the inspected asset and source inventory, feature candidates, and archive limitations.
 
 ## Source archive
 

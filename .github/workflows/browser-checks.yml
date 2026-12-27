@@ -19,6 +19,8 @@ jobs:
           node --check --input-type=module < app.js
           node --check --input-type=module < rig-lab.js
           node --check --input-type=module < rig.js
+          node --check --input-type=module < bloxd-rig-runtime.js
           node --check --input-type=module < bloxd-player-assets.js
           node --check --input-type=module < advanced-workbench.js
           node --check --input-type=module < texture-library.js
+          node scripts/verify-bloxd-rig.mjs

@@ -1,4 +1,4 @@
-import * as THREE from 'three';import {BLOXD_ASSETS} from './bloxd-player-assets.js';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+import * as THREE from 'three';import {BLOXD_ASSETS} from './bloxd-player-assets.js';import {createBloxdPlayerRig} from './bloxd-rig-runtime.js';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 const $=id=>document.getElementById(id);let scene,camera,renderer,controls,grid,axes,root,mixer,clips=[],assets=[],clock=new THREE.Clock(),currentFile='';
 const loader=new GLTFLoader(),canvas=$('canvas');scene=new THREE.Scene();scene.background=new THREE.Color(0x171a1e);camera=new THREE.PerspectiveCamera(45,1,.01,5000);camera.position.set(3,2,4);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;canvas.appendChild(renderer.domElement);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;scene.add(new THREE.HemisphereLight(0xffffff,0x56606b,2));let sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(5,8,6);scene.add(sun);grid=new THREE.GridHelper(20,20,0x626b75,0x30363d);scene.add(grid);axes=new THREE.AxesHelper(2);axes.visible=false;scene.add(axes);
 function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe(canvas);resize();renderer.setAnimationLoop(()=>{let dt=clock.getDelta();mixer?.update(dt);if(root&&$('rotate').checked)root.rotation.y+=dt*.3;controls.update();renderer.render(scene,camera)});
@@ -23,7 +23,22 @@ function download(s,n,t){let b=new Blob([s],{type:t}),a=document.createElement('
 $('replayFile').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let data;if(f.name.endsWith('.zip')){let z=await JSZip.loadAsync(f),entry=Object.values(z.files).find(x=>!x.dir&&/\.json$/i.test(x.name));if(!entry)throw Error('No JSON replay found in ZIP');data=JSON.parse(await entry.async('text'))}else if(f.name.endsWith('.json'))data=JSON.parse(await f.text());else throw Error('This build supports JSON replay exports and ZIP files containing JSON.');let keys=Object.keys(data||{});$('replayStats').innerHTML='<div><small>Top-level fields</small><b>'+keys.length+'</b></div><div><small>File size</small><b>'+Math.round(f.size/1024)+' KB</b></div>';$('replayOutput').textContent=JSON.stringify(data,null,2).slice(0,1000000)}catch(err){$('replayOutput').textContent='Replay error: '+err.message}};
 function varint(b,s){let n=0,shift=0,c;do{if(s.i>=b.length)throw Error('Unexpected end of file');c=b[s.i++];n|=(c&127)<<shift;shift+=7;if(shift>35)throw Error('Invalid varint')}while(c&128);return(n>>>1)^-(n&1)}
 $('schemFile').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let b=new Uint8Array(await f.arrayBuffer());if(f.name.endsWith('.zip')){let z=await JSZip.loadAsync(f),entry=Object.values(z.files).find(x=>!x.dir&&x.name.endsWith('.bloxdschem'));if(!entry)throw Error('No .bloxdschem file in ZIP');b=await entry.async('uint8array')}if(b[0]!==5||b[1]!==0||b[2]!==0||b[3]!==0)throw Error('Unsupported schematic header');let s={i:4},name=varint(b,s);s.i+=name;for(let i=0;i<3;i++)varint(b,s);let size=[varint(b,s),varint(b,s),varint(b,s)],chunks=0;while(s.i<b.length){let count=varint(b,s);if(!count)break;if(count<0){count=-count;varint(b,s)}for(let i=0;i<count;i++){varint(b,s);varint(b,s);varint(b,s);let len=varint(b,s);s.i+=len;chunks++}}$('schemOutput').textContent=JSON.stringify({file:f.name,size,chunks,parsedBytes:s.i},null,2)}catch(err){$('schemOutput').textContent='Schematic error: '+err.message}};
-window.BloxdStudioAPI={THREE,scene,camera,renderer,controls,get root(){return root},setRoot(value){if(root)scene.remove(root);root=value;if(root)scene.add(root)},fit,loadRemoteModel};
-loadRemoteModel(BLOXD_ASSETS.player);
+
+let originalBloxdRig=null;
+async function loadBloxdRig(){
+ $('info').textContent='Loading original Bloxd rig.bin, skin atlas and animation catalog…';
+ try{
+  const next=await createBloxdPlayerRig({baseUrl:'./assets/bloxd/'});
+  dispose();originalBloxdRig=next;root=next.group;scene.add(root);clips=next.clips;mixer=null;
+  inspect({scene:root,animations:clips});currentFile='Bloxd Original Player Rig';
+  fit();$('modelName').textContent='Bloxd Player · Original Rig';
+  $('info').textContent='Original Bloxd rig loaded · '+next.skeleton.bones.length+' bones · '+clips.length+' source clips · '+Object.keys(next.data.meshes).length+' source meshes';
+  window.dispatchEvent(new CustomEvent('bloxd-studio:model-loaded',{detail:{root,rig:next}}));
+  return next;
+ }catch(error){$('info').textContent='Original Bloxd rig failed to load: '+error.message;throw error;}
+}
+
+window.BloxdStudioAPI={THREE,scene,camera,renderer,controls,get root(){return root},setRoot(value){if(root)scene.remove(root);root=value;if(root)scene.add(root)},fit,loadRemoteModel,loadBloxdRig,get playerRig(){return originalBloxdRig}};
+loadBloxdRig().catch(error=>console.error('Original Bloxd rig could not be loaded',error));
 $('timeline-play')?.addEventListener('click',()=>$('play').click());$('timeline-stop')?.addEventListener('click',()=>$('stop').click());
 import('./rig-lab.js').catch(e=>console.error('Rig lab failed to initialize',e));
