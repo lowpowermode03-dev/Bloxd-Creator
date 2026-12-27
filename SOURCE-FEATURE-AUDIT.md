@@ -129,3 +129,12 @@ Recommended next implementation order, based on the strongest source data availa
 - The current texture browser does not yet compose player atlases or associate all 1,034 block texture identifiers with face variants/animation frames.
 - The existing armour fitter still uses primitive generated meshes. The expression editor currently supports seven named starter-rig joints. The replay builder handles heuristic JSON structures, not the native binary replay format.
 - Source-code string presence does not equal feature parity. Every ported workflow needs fixtures and browser tests before being marked complete.
+
+
+## Newly supplied `bloxd-studio.zip` inspection (2026-12-27)
+
+The additional user-provided archive contains 2,577 files (46,363,542 bytes uncompressed; 29,363,577-byte ZIP). It is the built RolyPolyLabs browser studio, not the missing Blender add-on. Its `studio/index.html` loads `assets/index-hycSFw6u.js` and `assets/index-DBrxce_L.css`, with the matching 2,633-entry asset tree. The archive includes a 2.4 MB block registry binary, 1.1 MB rig binary, catalog JSON, held-item model binaries, Draco decoder/WASM assets, mob animation data, font files and a large sound library.
+
+The source app HTML exposes a full animation-editor shell: 3D viewport, Outliner, Properties, timeline, status/progress, HUD, and keyboard-shortcut reference. The shortcut reference documents selection, pose mode, transform gizmos, key insertion/deletion, keyframe clipboard, undo/redo, pose mirroring, camera views, block placement, play mode, image capture and video export. The launcher README describes player/mob posing, keyframing, take recording and a Blender reference companion.
+
+The archive's index references the same hashed JS/CSS entry filenames as the upstream public repository's current built index. This project now exposes that original studio at `/animate.html` via an iframe to `https://rolypolylabs.github.io/bloxd-studio/`. This is a live upstream embed, not a self-hosted import of the ZIP. The archive has not been unpacked into this repository; all original app assets remain served by the upstream host. The browser-based custom workspaces remain available on the main app and the Blender reference remains a separate experimental external embed.
