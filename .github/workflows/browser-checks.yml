@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   syntax:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -28,8 +28,9 @@ jobs:
       - name: Install Chromium smoke-test dependencies
         run: |
           mkdir -p "$RUNNER_TEMP/browser-check"
-          npm --prefix "$RUNNER_TEMP/browser-check" init -y
-          npm --prefix "$RUNNER_TEMP/browser-check" install playwright@1.56.1
-          "$RUNNER_TEMP/browser-check/node_modules/.bin/playwright" install chromium --with-deps
+          cd "$RUNNER_TEMP/browser-check"
+          npm init -y
+          npm install playwright@1.56.1
+          ./node_modules/.bin/playwright install chromium --with-deps
       - name: Exercise original Bloxd rig in Chromium
         run: NODE_PATH="$RUNNER_TEMP/browser-check/node_modules" node scripts/browser-smoke.cjs
