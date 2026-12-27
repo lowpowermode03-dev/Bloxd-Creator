@@ -75,8 +75,7 @@ async function main() {
     );
 
     const blenderProbe = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await blenderProbe.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-    await blenderProbe.setContent('<!doctype html><html><body><iframe title="Blender Web probe" src="https://blender.gessa.ai/" allow="cross-origin-isolated; webgpu; pointer-lock; clipboard-read; clipboard-write; fullscreen" style="width:100%;height:90vh;border:0"></iframe></body></html>');
+    await blenderProbe.goto('http://127.0.0.1:4173/blender.html', { waitUntil: 'domcontentloaded' });
     await blenderProbe.waitForTimeout(10000);
     const blenderFrame = blenderProbe.frames().find(frame => frame.url().startsWith('https://blender.gessa.ai'));
     let blenderEmbed = { loaded: false, reason: 'frame was blocked or did not navigate' };

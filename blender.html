@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17191d">
+<title>Blender 5.2 Web · Bloxd Studio</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17191d;color:#e8eaed;font:13px/1.45 Inter,system-ui,sans-serif}
+body{display:grid;grid-template-rows:42px minmax(0,1fr) 34px}
+header,footer{display:flex;align-items:center;gap:14px;padding:0 14px;background:#202329;border-bottom:1px solid #353b43}
+header a,footer a{color:#e8eaed;text-decoration:none}header .brand{font-weight:700}header .grow{flex:1}header .open{padding:5px 9px;border:1px solid #505862;border-radius:5px}
+main{min-height:0}iframe{display:block;width:100%;height:100%;border:0;background:#191919}
+footer{border:0;border-top:1px solid #353b43;color:#aab2bc;font-size:11px;overflow:hidden;white-space:nowrap}
+footer .warning{color:#d9c18b}
+@media(max-width:700px){footer{font-size:9px;padding:0 8px}header{padding:0 8px;gap:8px}header .open{font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="./index.html">← Bloxd Studio</a>
+<span class="grow"></span>
+<span>Blender 5.2 · Experimental WebAssembly</span>
+<a class="open" href="https://blender.gessa.ai/" target="_blank" rel="noopener noreferrer">Open separately ↗</a>
+</header>
+<main>
+<iframe
+  src="https://blender.gessa.ai/"
+  title="Blender 5.2 running in the browser"
+  allow="cross-origin-isolated; webgpu; pointer-lock; clipboard-read; clipboard-write; fullscreen"
+  allowfullscreen
+  referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</main>
+<footer>
+<span class="warning">Requires desktop Chrome/Edge with hardware WebGPU.</span>
+<span>Independent hosted Blender 5.2 build · EEVEE, physics/IK, fluids, video/audio and some formats are not yet implemented.</span>
+</footer>
+</body>
+</html>

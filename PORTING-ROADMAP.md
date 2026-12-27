@@ -80,5 +80,7 @@ The GitHub app now includes the existing 3D model workspace plus a searchable up
 
 - [x] Replace the generated placeholder character with the original Bloxd binary player rig.
 - [ ] Complete Blender-style workspace parity (Outliner, Properties, transform tools, timeline, asset browser, edit/pose modes).
-- [ ] Integrate a browser-compatible Blender WebAssembly runtime as a separate engine/workspace after validating its desktop and mobile support, payload size, licensing, and build reproducibility.
+- [x] Add an experimental Blender 5.2 WebAssembly/WebGPU workspace embedding the independent hosted build, with COOP/COEP headers and a direct-launch fallback.
+- [ ] Bundle and self-host a reproducible Blender WebAssembly release instead of relying on the external hosted build.
+- [ ] Verify Blender boot on physical WebGPU hardware; CI can verify iframe loading and cross-origin isolation but has no hardware GPU.
 - [ ] Do not describe the focused Three.js editor as a complete Blender port until the real Blender application and its deferred subsystems are integrated and tested.

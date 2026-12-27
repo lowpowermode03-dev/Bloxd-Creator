@@ -31,3 +31,12 @@ for (const [category, items] of Object.entries(catalog.items || {})) {
 assert(fs.existsSync(path.join(root, 'skins.png')), 'Player atlas missing');
 assert(fs.existsSync(path.join(root, 'armour.png')), 'Armour atlas missing');
 console.log('Bloxd rig verified:', header.bones.length, 'bones,', Object.keys(header.meshes).length, 'mesh parts,', Object.keys(catalog.clips).length, 'clips,', fs.readdirSync(path.join(root, 'attach')).length, 'attachment textures.');
+
+const blenderPage = fs.readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'blender.html'), 'utf8');
+assert(blenderPage.includes('https://blender.gessa.ai/'), 'Hosted Blender workspace URL is missing');
+assert(blenderPage.includes('cross-origin-isolated; webgpu'), 'Blender iframe permissions are missing');
+const vercel = JSON.parse(fs.readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'vercel.json'), 'utf8'));
+const blenderHeaders = vercel.headers?.find(entry => entry.source === '/blender.html')?.headers || [];
+assert(blenderHeaders.some(header => header.key === 'Cross-Origin-Opener-Policy' && header.value === 'same-origin'), 'Blender COOP header is missing');
+assert(blenderHeaders.some(header => header.key === 'Cross-Origin-Embedder-Policy' && header.value === 'require-corp'), 'Blender COEP header is missing');
+console.log('Blender Web workspace verified: hosted build, iframe permissions, COOP and COEP headers.');
