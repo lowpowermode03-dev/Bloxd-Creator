@@ -74,6 +74,27 @@ async function main() {
       { timeout: 30000 }
     );
 
+    const blenderProbe = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await blenderProbe.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+    await blenderProbe.setContent('<!doctype html><html><body><iframe title="Blender Web probe" src="https://blender.gessa.ai/" allow="cross-origin-isolated; webgpu; pointer-lock; clipboard-read; clipboard-write; fullscreen" style="width:100%;height:90vh;border:0"></iframe></body></html>');
+    await blenderProbe.waitForTimeout(10000);
+    const blenderFrame = blenderProbe.frames().find(frame => frame.url().startsWith('https://blender.gessa.ai'));
+    let blenderEmbed = { loaded: false, reason: 'frame was blocked or did not navigate' };
+    if (blenderFrame) {
+      try {
+        blenderEmbed = await blenderFrame.evaluate(() => ({
+          loaded: true,
+          title: document.title,
+          crossOriginIsolated,
+          body: (document.body?.innerText || '').slice(0, 500),
+          bootButton: !![...document.querySelectorAll('button')].find(button => /boot/i.test(button.textContent || ''))
+        }));
+      } catch (error) {
+        blenderEmbed = { loaded: false, reason: error.message };
+      }
+    }
+    console.log('Hosted Blender iframe feasibility:', JSON.stringify(blenderEmbed));
+    await blenderProbe.close();
     if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
     console.log('Browser smoke test passed:', overview, '| real rig viewport, source animation, armour, cosmetic attachment, and rig workspace all initialized.');
   } finally {
