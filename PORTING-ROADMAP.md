@@ -84,3 +84,13 @@ The GitHub app now includes the existing 3D model workspace plus a searchable up
 - [ ] Bundle and self-host a reproducible Blender WebAssembly release instead of relying on the external hosted build.
 - [ ] Verify Blender boot on physical WebGPU hardware; CI can verify iframe loading and cross-origin isolation but has no hardware GPU.
 - [ ] Do not describe the focused Three.js editor as a complete Blender port until the real Blender application and its deferred subsystems are integrated and tested.
+
+## Original Bloxd Studio integration
+
+- [x] Inspect the supplied `bloxd-studio.zip` and identify the exact built RolyPolyLabs studio entry bundle and interface.
+- [x] Add a dedicated `/animate.html` workspace with a responsive wrapper, full-screen/pointer-lock permissions and a separate-tab fallback.
+- [ ] Self-host the complete original studio build and all 2,577 assets inside this repository.
+- [ ] Replace the external iframe with a same-origin, locally served original animator once the complete asset tree can be imported and tested.
+- [ ] Validate player/mob editing, timeline/keyframe operations, block placement, recording and exports against the supplied archive on desktop and mobile.
+
+The new workspace intentionally embeds the public upstream app rather than claiming a local port. This preserves the complete original animator experience while the self-hosted migration remains unfinished.
