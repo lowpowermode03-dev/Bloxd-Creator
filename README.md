@@ -8,6 +8,8 @@ Deploy the repository root to Vercel, GitHub Pages, or Cloudflare Pages. Three.j
 
 ## Implemented in the current repository
 
+- **Full Animator workspace** at `/animate.html`, embedding the public RolyPolyLabs Bloxd Studio build. The supplied `bloxd-studio.zip` was inspected and its `studio/index.html` references the same built entry bundle used by the public project. The animator provides its own scene viewport, Outliner, Properties, timeline, pose/keyframe workflow, player and mob authoring, held items, block placement, shortcuts and recording/export surfaces. It is an external hosted application: this repository currently embeds it rather than self-hosting its 2,577-file, 46.4 MB extracted build. Use the separate-tab fallback if the upstream host disallows framing, and keep local exports of important work.
+
 - Experimental **Blender 5.2 Web** workspace at `/blender.html`. It embeds the independent `gessa-ai/blender-web` WebAssembly/WebGPU build and offers a direct-launch fallback. This is a hosted third-party build, not a bundled or self-hosted Blender runtime; it requires desktop Chrome/Edge with hardware WebGPU.
 
 - Three.js viewport with orbit, zoom, pan, grid, axes, wireframe, and screenshot.
