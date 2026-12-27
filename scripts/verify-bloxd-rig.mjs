@@ -40,3 +40,10 @@ const blenderHeaders = vercel.headers?.find(entry => entry.source === '/blender.
 assert(blenderHeaders.some(header => header.key === 'Cross-Origin-Opener-Policy' && header.value === 'same-origin'), 'Blender COOP header is missing');
 assert(blenderHeaders.some(header => header.key === 'Cross-Origin-Embedder-Policy' && header.value === 'require-corp'), 'Blender COEP header is missing');
 console.log('Blender Web workspace verified: hosted build, iframe permissions, COOP and COEP headers.');
+
+const animatePage = fs.readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'animate.html'), 'utf8');
+assert(animatePage.includes('https://rolypolylabs.github.io/bloxd-studio/'), 'Original Bloxd Animator URL is missing');
+assert(animatePage.includes('allowfullscreen'), 'Original animator fullscreen permission is missing');
+const indexPage = fs.readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'index.html'), 'utf8');
+assert(indexPage.includes('href="./animate.html"'), 'Full Animator navigation link is missing');
+console.log('Original Bloxd Animator verified: public source URL, fullscreen support, and workspace navigation.');
